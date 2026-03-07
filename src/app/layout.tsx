@@ -27,6 +27,35 @@ async function getSettings() {
   }
 }
 
+const NAV_ITEMS_FALLBACK: { href: string; label: string }[] = [
+  { href: "/departamentos/4c-torre-galapagos", label: "4 C Torre Galápagos" },
+  { href: "/departamentos/13d-torre-cabo-hornos", label: "13 D Torre Cabo de Hornos" },
+  { href: "/departamentos/17c-torre-isla-grande", label: "17 C Torre Isla Grande" },
+  { href: "/departamentos/16c-torre-juan-fernandez", label: "16 C Torre Juan Fernández" },
+  { href: "/departamentos/16d-juan-fernandez", label: "16 D Juan Fernández" },
+  { href: "/departamentos/18c-torre-juan-fernandez", label: "18 C Torre Juan Fernández" },
+]
+
+async function getNavItems() {
+  try {
+    const headersList = await headers()
+    const host = headersList.get("host") || "localhost:3000"
+    const protocol = process.env.NODE_ENV === "production" ? "https" : "http"
+    const base = `${protocol}://${host}`
+    const res = await fetch(`${base}/api/departamentos`, { cache: "no-store" })
+    const data = await res.json()
+    if (Array.isArray(data) && data.length > 0) {
+      return data.map((d: { slug: string; name: string }) => ({
+        href: `/departamentos/${d.slug}`,
+        label: d.name,
+      }))
+    }
+  } catch {
+    // fallback
+  }
+  return NAV_ITEMS_FALLBACK
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()
   const title = settings?.ogTitle ?? DEFAULT_OG.title
@@ -76,17 +105,18 @@ const sourceSans = Source_Sans_3({
 })
 
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const navItems = await getNavItems()
   return (
     <html lang="es" className={`${playfair.variable} ${sourceSans.variable}`}>
       <body className="font-sans antialiased">
         <SessionProvider>
           <div className="print:hidden">
-            <Header />
+            <Header initialNavItems={navItems} />
           </div>
           <main className="min-h-screen pt-16 md:pt-20 print:pt-0">{children}</main>
           <div className="print:hidden">
