@@ -17,7 +17,16 @@ interface EstacionamientoOpcion {
 import { parsePrecioInput } from "@/lib/precios"
 
 import { TORRES } from "@/data/departamentos"
-const DEPARTAMENTOS = ["4 C", "13 D", "17 C", "16 C", "18 C"]
+import { getCodigoDepartamento } from "@/data/estacionamientos"
+
+const DEPARTAMENTOS_FALLBACK = [
+  { name: "4 C Torre Galápagos", torre: "Galápagos" },
+  { name: "13 D Torre Cabo de Hornos", torre: "Cabo de Hornos" },
+  { name: "16 C Torre Juan Fernández", torre: "Juan Fernández" },
+  { name: "16 D Torre Juan Fernández", torre: "Juan Fernández" },
+  { name: "17 C Torre Isla Grande", torre: "Isla Grande" },
+  { name: "18 C Torre Juan Fernández", torre: "Juan Fernández" },
+]
 
 interface Props {
   cotizacion: CotizacionArriendo | null
@@ -30,6 +39,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
   const [usdPerClp, setUsdPerClp] = useState<number | null>(null)
   const [focusedPrice, setFocusedPrice] = useState<string | null>(null)
   const [opcionesEstacionamientoApi, setOpcionesEstacionamientoApi] = useState<EstacionamientoOpcion[]>([])
+  const [opcionesDepartamento, setOpcionesDepartamento] = useState<{ name: string; torre: string }[]>(DEPARTAMENTOS_FALLBACK)
   const [codigoPais, setCodigoPais] = useState("+56")
   const [numeroTelefono, setNumeroTelefono] = useState("")
   const [compartiendo, setCompartiendo] = useState(false)
@@ -38,6 +48,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
   const [editDeposito, setEditDeposito] = useState<DatosDepositoPreset | null>(null)
   const [editDepositoMode, setEditDepositoMode] = useState(false)
   const [savingDeposito, setSavingDeposito] = useState(false)
+  const [estacionamientoMontoManual, setEstacionamientoMontoManual] = useState(false)
   const [form, setForm] = useState<CotizacionArriendo>({
     nombreArrendatario: "",
     apellidoArrendatario: "",
@@ -46,6 +57,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
     departamento: "",
     torre: "",
     estacionamiento: "",
+    estacionamientosAdicionales: [],
     checkIn: "",
     checkOut: "",
     totalNoches: 0,
@@ -67,6 +79,14 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
   })
 
   useEffect(() => {
+    if (cotizacion?.estacionamiento && (cotizacion.estacionamientoMonto ?? 0) === 0) {
+      setEstacionamientoMontoManual(true)
+    } else if (cotizacion) {
+      setEstacionamientoMontoManual(false)
+    }
+  }, [cotizacion])
+
+  useEffect(() => {
     if (cotizacion) {
       const { codigo, numero } = parseTelefonoConCodigo(cotizacion.telefonoArrendatario || "")
       setCodigoPais(codigo)
@@ -79,6 +99,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
         departamento: cotizacion.departamento || "",
         torre: cotizacion.torre || "",
         estacionamiento: cotizacion.estacionamiento || "",
+        estacionamientosAdicionales: cotizacion.estacionamientosAdicionales ?? [],
         checkIn: cotizacion.checkIn || "",
         checkOut: cotizacion.checkOut || "",
         totalNoches: cotizacion.totalNoches || 0,
@@ -103,6 +124,34 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
       setNumeroTelefono("")
     }
   }, [cotizacion])
+
+  useEffect(() => {
+    if (!cotizacion?.departamento) return
+    const dep = cotizacion.departamento.trim()
+    if (!dep) return
+    const match = opcionesDepartamento.find(
+      (d) => d.name === dep || getCodigoDepartamento(d.name) === dep
+    )
+    if (match) {
+      setForm((f) => ({ ...f, departamento: match.name, torre: match.torre || f.torre }))
+    }
+  }, [cotizacion?.departamento, opcionesDepartamento])
+
+  useEffect(() => {
+    fetch("/api/admin/departamentos")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setOpcionesDepartamento(
+            data.map((d: { name: string; torre: string }) => ({
+              name: d.name,
+              torre: d.torre || "",
+            }))
+          )
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     fetch("/api/admin/estacionamientos")
@@ -134,14 +183,17 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
       const diff = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
       const noches = Math.max(0, diff)
       const tieneEstacionamiento = !!form.estacionamiento?.trim()
-      const estMonto =
-        (form.estacionamientoMonto ?? 0) > 0
-          ? (form.estacionamientoMonto ?? 0)
-          : tieneEstacionamiento
-            ? noches * COSTO_ESTACIONAMIENTO_DIARIO
-            : 0
+      const estMonto = estacionamientoMontoManual
+        ? (form.estacionamientoMonto ?? 0)
+        : tieneEstacionamiento
+          ? noches * COSTO_ESTACIONAMIENTO_DIARIO
+          : 0
+      const estAdicionalMonto =
+        ((form.estacionamientosAdicionales as string[] | undefined)?.length ?? 0) *
+        noches *
+        COSTO_ESTACIONAMIENTO_DIARIO
       const subtotalNoches = noches * form.valorNoche
-      const adicionales = (form.aseo ?? 0) + estMonto + (form.adicionalNoche31 ?? 0)
+      const adicionales = (form.aseo ?? 0) + estMonto + estAdicionalMonto + (form.adicionalNoche31 ?? 0)
       const subtotal = subtotalNoches + adicionales
       const comision = Math.round(subtotal * (form.comisionPorcentaje / 100))
       const valorTotal = subtotal + comision
@@ -151,6 +203,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
         ...f,
         totalNoches: noches,
         estacionamientoMonto: estMonto,
+        estacionamientosAdicionalesMonto: estAdicionalMonto,
         subtotalAdicionales: adicionales,
         subtotalNoches,
         subtotal,
@@ -166,9 +219,11 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
     form.valorNoche,
     form.aseo,
     form.estacionamientoMonto,
+    form.estacionamientosAdicionales,
     form.adicionalNoche31,
     form.comisionPorcentaje,
     form.abonoReserva,
+    estacionamientoMontoManual,
   ])
 
   useEffect(() => {
@@ -279,23 +334,23 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
   const formatPrice = (n: number) => formatPrecioCLP(n)
 
   const inputClass =
-    "w-full px-3 py-2 rounded-lg border-2 border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none"
+    "w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none text-base min-h-[48px]"
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <button
         onClick={onBack}
-        className="flex items-center gap-2 text-slate-600 hover:text-tita-verde mb-6"
+        className="flex items-center gap-2 text-slate-600 hover:text-tita-verde mb-6 text-base font-medium"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-5 h-5" />
         Volver
       </button>
 
-      <h1 className="font-display text-2xl font-bold text-slate-800 mb-4">
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800 mb-4">
         {isNew ? "Nueva cotización" : `Cotización ${cotizacion?.numero || ""}`}
       </h1>
 
-      <div className="mb-6 px-4 py-2 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-600">
+      <div className="mb-6 px-4 py-3 bg-slate-50 rounded-xl border-2 border-slate-200 text-base text-slate-600">
         <span className="font-medium text-tita-verde">Ubicación del sitio:</span> {UBICACION_SITIO}
       </div>
 
@@ -307,7 +362,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
             </h2>
             <div className="grid sm:grid-cols-2 gap-4 min-w-0">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Nombre arrendatario</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Nombre arrendatario</label>
                 <input
                   type="text"
                   value={form.nombreArrendatario}
@@ -317,7 +372,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Apellido arrendatario</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Apellido arrendatario</label>
                 <input
                   type="text"
                   value={form.apellidoArrendatario || ""}
@@ -327,7 +382,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Email arrendatario</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Email arrendatario</label>
                 <input
                   type="email"
                   value={form.emailArrendatario || ""}
@@ -337,7 +392,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div className="sm:col-span-2 w-full min-w-0">
-                <label className="block text-sm font-medium text-slate-700 mb-1">Teléfono arrendatario</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Teléfono arrendatario</label>
                 <div className="flex gap-1.5 w-full min-w-0">
                   <select
                     value={codigoPais}
@@ -368,20 +423,28 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Departamento</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Departamento</label>
                 <select
                   value={form.departamento}
-                  onChange={(e) => setForm({ ...form, departamento: e.target.value })}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    const sel = opcionesDepartamento.find((d) => d.name === val)
+                    setForm({
+                      ...form,
+                      departamento: val,
+                      torre: sel?.torre ?? form.torre,
+                    })
+                  }}
                   className={inputClass}
                 >
                   <option value="">Seleccionar</option>
-                  {DEPARTAMENTOS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
+                  {opcionesDepartamento.map((d) => (
+                    <option key={d.name} value={d.name}>{d.name}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Torre</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Torre</label>
                 <select
                   value={form.torre}
                   onChange={(e) => setForm({ ...form, torre: e.target.value })}
@@ -394,15 +457,18 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-base font-semibold text-slate-700 mb-1">
                   N.º Estacionamiento
-                  <span className="block text-xs font-normal text-slate-500 mt-0.5">
+                  <span className="block text-sm font-normal text-slate-500 mt-0.5">
                     Todos los departamentos (a veces se arriendan estacionamientos de otros)
                   </span>
                 </label>
                 <select
                   value={form.estacionamiento}
-                  onChange={(e) => setForm({ ...form, estacionamiento: e.target.value })}
+                  onChange={(e) => {
+                    setEstacionamientoMontoManual(false)
+                    setForm({ ...form, estacionamiento: e.target.value })
+                  }}
                   className={inputClass}
                 >
                   <option value="">Seleccionar</option>
@@ -413,8 +479,47 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                   ))}
                 </select>
               </div>
+              <div className="sm:col-span-2">
+                <label className="block text-base font-semibold text-slate-700 mb-2">
+                  Estacionamiento adicional
+                  <span className="block text-sm font-normal text-slate-500 mt-0.5">
+                    Marca los estacionamientos extra (${formatPrecioCLP(COSTO_ESTACIONAMIENTO_DIARIO)}/día c/u)
+                  </span>
+                </label>
+                <div className="flex flex-wrap gap-3">
+                  {opcionesEstacionamiento
+                    .filter((opt) => opt.value !== form.estacionamiento)
+                    .map((opt) => {
+                      const adic = (form.estacionamientosAdicionales as string[] | undefined) ?? []
+                      const checked = adic.includes(opt.value)
+                      return (
+                        <label
+                          key={opt.value}
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-slate-200 hover:border-tita-oro/50 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              const adic = (form.estacionamientosAdicionales as string[] | undefined) ?? []
+                              const next = e.target.checked
+                                ? [...adic, opt.value]
+                                : adic.filter((v) => v !== opt.value)
+                              setForm({ ...form, estacionamientosAdicionales: next })
+                            }}
+                            className="rounded border-slate-300"
+                          />
+                          <span className="text-base text-slate-700">{opt.label}</span>
+                        </label>
+                      )
+                    })}
+                  {opcionesEstacionamiento.filter((o) => o.value !== form.estacionamiento).length === 0 && (
+                    <p className="text-base text-slate-500">Selecciona primero el estacionamiento principal.</p>
+                  )}
+                </div>
+              </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Check In</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Check In</label>
                 <input
                   type="date"
                   value={form.checkIn}
@@ -423,7 +528,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Check Out</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Check Out</label>
                 <input
                   type="date"
                   value={form.checkOut}
@@ -440,7 +545,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
             </h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Total noches</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Total noches</label>
                 <input
                   type="text"
                   value={`${form.totalNoches} noches`}
@@ -449,7 +554,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Valor x noche</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Valor x noche</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -461,7 +566,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Subtotal noches</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Subtotal noches</label>
                 <input
                   type="text"
                   value={`$${formatPrice(form.subtotalNoches)}`}
@@ -470,7 +575,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Aseo</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Aseo</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -482,10 +587,10 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-base font-semibold text-slate-700 mb-1">
                   Estacionamiento
                   {form.estacionamiento && (
-                    <span className="block text-xs font-normal text-slate-500 mt-0.5">
+                    <span className="block text-sm font-normal text-slate-500 mt-0.5">
                       ${formatPrecioCLP(COSTO_ESTACIONAMIENTO_DIARIO)}/día por defecto
                     </span>
                   )}
@@ -496,12 +601,36 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                   value={focusedPrice === "estacionamientoMonto" ? String(form.estacionamientoMonto ?? 0) : `$${formatPrice(form.estacionamientoMonto ?? 0)}`}
                   onFocus={() => setFocusedPrice("estacionamientoMonto")}
                   onBlur={() => setFocusedPrice(null)}
-                  onChange={(e) => setForm({ ...form, estacionamientoMonto: parsePrecioInput(e.target.value) })}
+                  onChange={(e) => {
+                    setEstacionamientoMontoManual(true)
+                    setForm({ ...form, estacionamientoMonto: parsePrecioInput(e.target.value) })
+                  }}
                   className={inputClass}
                 />
               </div>
+              {((form.estacionamientosAdicionales as string[] | undefined)?.length ?? 0) > 0 && (
+                <div>
+                  <label className="block text-base font-semibold text-slate-700 mb-1">
+                    Estacionamiento adicional
+                    <span className="block text-sm font-normal text-slate-500 mt-0.5">
+                      {((form.estacionamientosAdicionales as string[] | undefined)?.length ?? 0)} extra × $
+                      {formatPrecioCLP(COSTO_ESTACIONAMIENTO_DIARIO)}/día
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    value={`$${formatPrice(
+                      ((form.estacionamientosAdicionales as string[] | undefined)?.length ?? 0) *
+                        form.totalNoches *
+                        COSTO_ESTACIONAMIENTO_DIARIO
+                    )}`}
+                    readOnly
+                    className={`${inputClass} bg-slate-50`}
+                  />
+                </div>
+              )}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Adicional noche 31</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Adicional noche 31</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -513,7 +642,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Subtotal Adicionales</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Subtotal Adicionales</label>
                 <input
                   type="text"
                   value={`$${formatPrice(form.subtotalAdicionales)}`}
@@ -522,7 +651,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Subtotal</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Subtotal</label>
                 <input
                   type="text"
                   value={`$${formatPrice(form.subtotal)}`}
@@ -531,7 +660,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Administración (%)</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Administración (%)</label>
                 <input
                   type="number"
                   value={form.comisionPorcentaje}
@@ -540,7 +669,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Administración</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Administración</label>
                 <input
                   type="text"
                   value={`$${formatPrice(form.comision)}`}
@@ -549,7 +678,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Valor total</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Valor total</label>
                 <input
                   type="text"
                   value={formatPrecioConUsd(form.valorTotal, usdPerClp)}
@@ -566,7 +695,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
             </h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Abono reserva</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Abono reserva</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -578,7 +707,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Fecha abono reserva</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Fecha abono reserva</label>
                 <input
                   type="date"
                   value={form.fechaAbonoReserva}
@@ -587,7 +716,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Saldo</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Saldo</label>
                 <input
                   type="text"
                   value={formatPrecioConUsd(form.saldo, usdPerClp)}
@@ -596,7 +725,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Fecha pago saldo</label>
+                <label className="block text-base font-semibold text-slate-700 mb-1">Fecha pago saldo</label>
                 <input
                   type="date"
                   value={form.fechaPagoSaldo}
@@ -611,7 +740,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
             <h2 className="font-semibold text-tita-verde mb-4 border-b-2 border-tita-oro pb-2">
               Datos para depósito
             </h2>
-            <p className="text-sm text-slate-600 mb-3">
+            <p className="text-base text-slate-600 mb-3">
               Como las firmas de Outlook: guarda varios conjuntos y selecciona cuál usar en las cotizaciones.
             </p>
             <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -641,7 +770,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                     }
                   )
                 }
-                className="flex items-center gap-2 px-3 py-2 bg-tita-verde text-white rounded-lg hover:bg-tita-verde-medio text-sm"
+                className="flex items-center gap-2 px-4 py-3 bg-tita-verde text-white rounded-xl hover:bg-tita-verde-medio text-base font-semibold min-h-[48px]"
               >
                 <Pencil className="w-4 h-4" />
                 Editar
@@ -656,7 +785,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                     westernUnion: (datosDepositoActivo?.westernUnion ?? DATOS_DEPOSITO.westernUnion) as { nombre: string; rut: string; domicilio: string; celular: string },
                   })
                 }
-                className="flex items-center gap-2 px-3 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 text-sm"
+                className="flex items-center gap-2 px-4 py-3 bg-slate-200 text-slate-700 rounded-xl hover:bg-slate-300 text-base font-semibold min-h-[48px]"
               >
                 <Plus className="w-4 h-4" />
                 Guardar como nuevo
@@ -680,7 +809,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                     <button
                       onClick={() => handleSaveDeposito(false)}
                       disabled={savingDeposito || !editDeposito._id}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-tita-verde text-white rounded-lg text-sm disabled:opacity-50"
+                      className="flex items-center gap-1 px-4 py-2.5 bg-tita-verde text-white rounded-xl text-base font-medium min-h-[44px] disabled:opacity-50"
                     >
                       <Check className="w-4 h-4" />
                       Guardar
@@ -689,7 +818,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                       <button
                         onClick={() => handleSaveDeposito(true)}
                         disabled={savingDeposito}
-                        className="flex items-center gap-1 px-3 py-1.5 bg-tita-oro text-slate-800 rounded-lg text-sm font-medium"
+                        className="flex items-center gap-1 px-4 py-2.5 bg-tita-oro text-slate-800 rounded-xl text-base font-semibold min-h-[44px]"
                       >
                         Crear nuevo
                       </button>
@@ -698,7 +827,7 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
                       <button
                         onClick={handleDeleteDeposito}
                         disabled={savingDeposito}
-                        className="flex items-center gap-1 px-3 py-1.5 text-red-600 hover:bg-red-50 rounded-lg text-sm"
+                        className="flex items-center gap-1 px-4 py-2.5 text-red-600 hover:bg-red-50 rounded-xl text-base font-medium min-h-[44px]"
                         title="Eliminar (solo si no está en uso)"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -825,24 +954,24 @@ export function CotizacionEditor({ cotizacion, onSave, onBack, isNew }: Props) {
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
                   <h3 className="font-medium text-slate-800 mb-2">Envíos nacionales</h3>
-                  <p className="text-sm text-slate-600">{datosParaPDF.nacional.nombre}</p>
-                  <p className="text-sm text-slate-600">Rut {datosParaPDF.nacional.rut}</p>
-                  <p className="text-sm text-slate-600">{datosParaPDF.nacional.banco}</p>
-                  <p className="text-sm text-slate-600">Cuenta {datosParaPDF.nacional.cuenta}</p>
+                  <p className="text-base text-slate-600">{datosParaPDF.nacional.nombre}</p>
+                  <p className="text-base text-slate-600">Rut {datosParaPDF.nacional.rut}</p>
+                  <p className="text-base text-slate-600">{datosParaPDF.nacional.banco}</p>
+                  <p className="text-base text-slate-600">Cuenta {datosParaPDF.nacional.cuenta}</p>
                 </div>
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
                   <h3 className="font-medium text-slate-800 mb-2">Western Union</h3>
-                  <p className="text-sm text-slate-600">{datosParaPDF.westernUnion.nombre}</p>
-                  <p className="text-sm text-slate-600">RUT {datosParaPDF.westernUnion.rut}</p>
-                  <p className="text-sm text-slate-600">{datosParaPDF.westernUnion.domicilio}</p>
-                  <p className="text-sm text-slate-600">Celular {datosParaPDF.westernUnion.celular}</p>
+                  <p className="text-base text-slate-600">{datosParaPDF.westernUnion.nombre}</p>
+                  <p className="text-base text-slate-600">RUT {datosParaPDF.westernUnion.rut}</p>
+                  <p className="text-base text-slate-600">{datosParaPDF.westernUnion.domicilio}</p>
+                  <p className="text-base text-slate-600">Celular {datosParaPDF.westernUnion.celular}</p>
                 </div>
               </div>
             )}
           </section>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Observaciones</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Observaciones</label>
             <textarea
               value={form.observaciones}
               onChange={(e) => setForm({ ...form, observaciones: e.target.value })}

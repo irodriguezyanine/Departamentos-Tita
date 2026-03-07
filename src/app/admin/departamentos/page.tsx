@@ -110,15 +110,18 @@ export default function AdminDepartamentosPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="font-display text-2xl font-bold text-slate-800">
-          Departamentos
-        </h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800">
+            Departamentos
+          </h1>
+          <p className="text-slate-600 text-lg mt-1">Toca Editar para modificar un departamento</p>
+        </div>
         <Link
           href="/admin/departamentos/nuevo"
-          className="flex items-center gap-2 px-4 py-2 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 text-sm font-medium"
+          className="flex items-center justify-center gap-2 px-6 py-4 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 text-base font-semibold min-h-[52px]"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-5 h-5" />
           Nuevo departamento
         </Link>
       </div>
@@ -138,14 +141,14 @@ export default function AdminDepartamentosPage() {
         {/* Vista móvil: tarjetas */}
         <div className="md:hidden divide-y divide-slate-100">
           {filteredData.map((d) => (
-            <div key={d._id} className="p-4">
+            <div key={d._id} className="p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
-                  <h3 className="font-semibold text-slate-800">{d.name}</h3>
-                  <p className="text-sm text-slate-500">{d.torre}</p>
+                  <h3 className="font-semibold text-slate-800 text-lg">{d.name}</h3>
+                  <p className="text-slate-500 text-base mt-1">{d.torre}</p>
                 </div>
                 <span
-                  className={`shrink-0 px-2 py-1 rounded text-xs font-medium ${
+                  className={`shrink-0 px-3 py-1.5 rounded-lg text-base font-semibold ${
                     d.disponible ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -162,10 +165,10 @@ export default function AdminDepartamentosPage() {
                   )}
                 </span>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-3 mt-4">
                 <Link
                   href={`/admin/departamentos/${d._id}/editar`}
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-tita-primary text-white rounded-lg text-sm font-medium"
+                  className="flex-1 flex items-center justify-center gap-2 py-4 bg-tita-primary text-white rounded-xl text-base font-semibold min-h-[52px]"
                 >
                   <Pencil className="w-4 h-4" />
                   Editar

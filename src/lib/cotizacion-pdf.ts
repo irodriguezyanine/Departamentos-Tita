@@ -239,7 +239,7 @@ export function generarPDFCotizacion(
   y = datosEnd + CARD_GAP
 
   // ─── Tarjeta: Costos ───
-  const costosRows = 11
+  const costosRows = 11 + ((cot.estacionamientosAdicionalesMonto ?? 0) > 0 ? 1 : 0)
   y = ensureSpace(doc, y, costosRows * ROW_H + 18)
   const { contentY: costosY, endY: costosEnd } = drawCard(
     doc,
@@ -253,6 +253,9 @@ export function generarPDFCotizacion(
   y = drawCardRow(doc, "Subtotal noches", `$ ${formatPrecioCLP(cot.subtotalNoches || 0)}`, y)
   y = drawCardRow(doc, "Aseo", `$ ${formatPrecioCLP(cot.aseo ?? 0)}`, y)
   y = drawCardRow(doc, "Estacionamiento", `$ ${formatPrecioCLP(cot.estacionamientoMonto ?? 0)}`, y)
+  if ((cot.estacionamientosAdicionalesMonto ?? 0) > 0) {
+    y = drawCardRow(doc, "Estacionamiento adicional", `$ ${formatPrecioCLP(cot.estacionamientosAdicionalesMonto ?? 0)}`, y)
+  }
   y = drawCardRow(doc, "Adicional noche 31", `$ ${formatPrecioCLP(cot.adicionalNoche31 ?? 0)}`, y)
   y = drawCardRow(doc, "Subtotal adicionales", `$ ${formatPrecioCLP(cot.subtotalAdicionales || 0)}`, y)
   y = drawCardRow(doc, "Subtotal", `$ ${formatPrecioCLP(cot.subtotal || 0)}`, y)

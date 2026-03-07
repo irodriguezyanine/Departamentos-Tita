@@ -13,6 +13,7 @@ export interface CotizacionArriendo {
   departamento: string
   torre: string
   estacionamiento?: string
+  estacionamientosAdicionales?: string[]
   checkIn: string
   checkOut: string
   totalNoches: number
@@ -20,6 +21,7 @@ export interface CotizacionArriendo {
   subtotalNoches: number
   aseo?: number
   estacionamientoMonto?: number
+  estacionamientosAdicionalesMonto?: number
   adicionalNoche31?: number
   subtotalAdicionales: number
   subtotal: number

@@ -125,15 +125,15 @@ export default function AdminCotizacionesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="font-display text-2xl font-bold text-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800">
           Cotizaciones
         </h1>
         <Link
           href="/admin/cotizaciones/nueva"
-          className="flex items-center gap-2 px-4 py-2 bg-tita-verde-oscuro text-tita-beige rounded-lg border-2 border-tita-oro hover:bg-tita-verde-medio transition-colors font-medium"
+          className="flex items-center justify-center gap-2 px-6 py-4 bg-tita-verde-oscuro text-tita-beige rounded-xl border-2 border-tita-oro hover:bg-tita-verde-medio transition-colors font-semibold text-base min-h-[52px]"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-5 h-5" />
           Nueva cotización
         </Link>
       </div>
@@ -161,13 +161,13 @@ export default function AdminCotizacionesPage() {
                   {formatPrecio(c.valorTotal)}
                 </span>
               </div>
-              <p className="text-sm text-slate-600 mb-1">{[c.nombreArrendatario, c.apellidoArrendatario].filter(Boolean).join(" ") || "-"}</p>
-              <p className="text-sm text-slate-500 mb-3">
+              <p className="text-base text-slate-600 mb-1">{[c.nombreArrendatario, c.apellidoArrendatario].filter(Boolean).join(" ") || "-"}</p>
+              <p className="text-base text-slate-500 mb-3">
                 {c.departamento} {c.torre} · {formatDate(c.checkIn)} - {formatDate(c.checkOut)}
               </p>
               <Link
                 href={`/admin/cotizaciones/${c._id}`}
-                className="flex items-center justify-center gap-2 py-2.5 bg-tita-verde-oscuro text-tita-beige rounded-lg text-sm font-medium border-2 border-tita-oro"
+                className="flex items-center justify-center gap-2 py-3 bg-tita-verde-oscuro text-tita-beige rounded-xl text-base font-semibold border-2 border-tita-oro min-h-[48px]"
               >
                 <Pencil className="w-4 h-4" />
                 Ver / Editar
@@ -184,7 +184,7 @@ export default function AdminCotizacionesPage() {
               uniqueValues={uniqueValues}
               onFilterChange={setColumnFilter}
               renderExtraHeaders={() => (
-                <th className="text-right px-4 py-2 text-sm font-semibold text-slate-700">
+                <th className="text-right px-4 py-3 text-base font-semibold text-slate-700">
                   Acciones
                 </th>
               )}
@@ -199,7 +199,7 @@ export default function AdminCotizacionesPage() {
                   <td className="px-4 py-3 text-slate-600">
                     {c.departamento} {c.torre}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 text-sm">
+                  <td className="px-4 py-3 text-slate-600 text-base">
                     {formatDate(c.checkIn)} - {formatDate(c.checkOut)}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold text-tita-verde">
@@ -208,7 +208,7 @@ export default function AdminCotizacionesPage() {
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/cotizaciones/${c._id}`}
-                      className="flex items-center gap-2 px-3 py-2 bg-tita-verde-oscuro text-tita-beige rounded-lg hover:bg-tita-verde-medio text-sm font-medium border border-tita-oro"
+                      className="flex items-center gap-2 px-4 py-2.5 bg-tita-verde-oscuro text-tita-beige rounded-xl hover:bg-tita-verde-medio text-base font-semibold border-2 border-tita-oro min-h-[44px]"
                     >
                       <Pencil className="w-4 h-4" />
                       Editar
@@ -230,18 +230,18 @@ export default function AdminCotizacionesPage() {
             </p>
             <Link
               href="/admin/cotizaciones/nueva"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-tita-verde-oscuro text-tita-beige rounded-lg border-2 border-tita-oro hover:bg-tita-verde-medio"
+              className="inline-flex items-center gap-2 px-6 py-4 bg-tita-verde-oscuro text-tita-beige rounded-xl border-2 border-tita-oro hover:bg-tita-verde-medio text-base font-semibold min-h-[48px]"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-5 h-5" />
               Crear primera cotización
             </Link>
           </div>
         ) : cotizacionesFiltradas.length === 0 && hasActiveFilters ? (
           <div className="p-12 text-center">
-            <p className="text-slate-500 mb-4">No hay resultados para los filtros aplicados.</p>
+            <p className="text-slate-500 mb-4 text-base">No hay resultados para los filtros aplicados.</p>
             <button
               onClick={clearFilters}
-              className="text-tita-verde hover:underline font-medium"
+              className="text-tita-verde hover:underline font-semibold text-base"
             >
               Limpiar filtros
             </button>

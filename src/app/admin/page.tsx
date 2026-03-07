@@ -45,24 +45,27 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="font-display text-2xl font-bold text-slate-800 mb-8">
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800 mb-4">
         Panel de administración
       </h1>
+      <p className="text-slate-600 text-lg mb-8">
+        Toca una tarjeta para ver o editar.
+      </p>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {cards.map((card) => (
           <Link
             key={card.href}
             href={card.href}
-            className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-tita-primary/20 transition-all"
+            className="bg-white rounded-xl p-6 shadow-sm border-2 border-slate-200 hover:shadow-md hover:border-tita-primary/30 transition-all min-h-[120px]"
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-slate-500 text-sm font-medium">{card.title}</p>
-                <p className="text-2xl font-bold text-slate-800 mt-1">{card.value}</p>
+                <p className="text-slate-600 text-lg font-semibold">{card.title}</p>
+                <p className="text-3xl font-bold text-slate-800 mt-2">{card.value}</p>
               </div>
-              <div className="p-3 rounded-lg bg-tita-primary/10">
-                <card.icon className="w-6 h-6 text-tita-primary" />
+              <div className="p-4 rounded-xl bg-tita-primary/10">
+                <card.icon className="w-8 h-8 text-tita-primary" />
               </div>
             </div>
           </Link>
@@ -73,9 +76,9 @@ export default async function AdminDashboardPage() {
 
       <NuestraHistoriaEditor />
 
-      <div className="mt-12 p-6 bg-amber-50 border border-amber-200 rounded-xl">
-        <p className="text-sm text-amber-800">
-          <strong>Si no puedes iniciar sesión:</strong> Visita <code className="bg-amber-100 px-1 rounded">/api/ensure-admin</code> para crear o restablecer el usuario administrador.
+      <div className="mt-12 p-6 bg-amber-50 border-2 border-amber-200 rounded-xl">
+        <p className="text-base text-amber-800">
+          <strong>Si no puedes iniciar sesión:</strong> Visita <code className="bg-amber-100 px-2 py-1 rounded text-sm">/api/ensure-admin</code> para crear o restablecer el usuario administrador.
         </p>
       </div>
     </div>

@@ -171,14 +171,14 @@ export function NuestraHistoriaEditor() {
         </button>
         {openNuestraHistoria && (
           <div className="px-6 pb-6 pt-0 border-t border-slate-100">
-            <p className="text-slate-600 text-sm mb-6 mt-4">
+            <p className="text-slate-600 text-base mb-6 mt-4">
               Foto y texto de la sección &quot;Nuestra historia&quot; en la página principal. Sube una
               foto con Cloudinary o pega una URL.
             </p>
 
             <div className="grid md:grid-cols-2 gap-8">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">Foto</label>
+                <label className="block text-base font-semibold text-slate-700 mb-2">Foto</label>
                 <div className="aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 border-2 border-slate-200 mb-3 max-w-xs">
                   {nuestraHistoria.imagenUrl ? (
                     <img
@@ -208,7 +208,7 @@ export function NuestraHistoriaEditor() {
                     type="button"
                     onClick={() => fileInputNuestraHistoria.current?.click()}
                     disabled={uploadingNuestraHistoria}
-                    className="flex items-center gap-2 px-4 py-2 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 disabled:opacity-50 text-sm"
+                    className="flex items-center gap-2 px-6 py-3 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 disabled:opacity-50 text-base font-semibold min-h-[48px]"
                   >
                     {uploadingNuestraHistoria ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -225,24 +225,24 @@ export function NuestraHistoriaEditor() {
                     setNuestraHistoria((prev) => ({ ...prev, imagenUrl: e.target.value }))
                   }
                   placeholder="https://... o /assets/..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+                  className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
                 />
               </div>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Título</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Título</label>
               <input
                 type="text"
                 value={nuestraHistoria.titulo}
                 onChange={(e) =>
                   setNuestraHistoria((prev) => ({ ...prev, titulo: e.target.value }))
                 }
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+                className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-base font-semibold text-slate-700 mb-1">
                 Párrafo 1 (usa **texto** para negrita)
               </label>
               <textarea
@@ -251,18 +251,18 @@ export function NuestraHistoriaEditor() {
                   setNuestraHistoria((prev) => ({ ...prev, texto1: e.target.value }))
                 }
                 rows={3}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+                className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Párrafo 2</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Párrafo 2</label>
               <textarea
                 value={nuestraHistoria.texto2}
                 onChange={(e) =>
                   setNuestraHistoria((prev) => ({ ...prev, texto2: e.target.value }))
                 }
                 rows={3}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+                className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
               />
             </div>
           </div>
@@ -300,14 +300,14 @@ export function NuestraHistoriaEditor() {
         </button>
         {openOg && (
           <div className="px-6 pb-6 pt-0 border-t border-slate-100">
-            <p className="text-slate-600 text-sm mb-6 mt-4">
+            <p className="text-slate-600 text-base mb-6 mt-4">
               Imagen y texto que aparecen cuando alguien comparte el enlace. Sube una foto con
               Cloudinary o pega una URL.
             </p>
 
             <div className="space-y-4 max-w-2xl">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
+                <label className="block text-base font-semibold text-slate-700 mb-2">
                   Imagen del preview
                 </label>
                 <div className="flex gap-4 items-start">
@@ -341,7 +341,7 @@ export function NuestraHistoriaEditor() {
                         type="button"
                         onClick={() => fileInputOg.current?.click()}
                         disabled={uploadingOg}
-                        className="flex items-center gap-2 px-4 py-2 bg-tita-verde text-white rounded-lg hover:bg-tita-verde/90 disabled:opacity-50 text-sm"
+                        className="flex items-center gap-2 px-6 py-3 bg-tita-verde text-white rounded-xl hover:bg-tita-verde/90 disabled:opacity-50 text-base font-semibold min-h-[48px]"
                       >
                         {uploadingOg ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -356,36 +356,36 @@ export function NuestraHistoriaEditor() {
                       value={og.ogImage}
                       onChange={(e) => setOg((prev) => ({ ...prev, ogImage: e.target.value }))}
                       placeholder="https://... o /og-image.png"
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+                      className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
                     />
                   </div>
                 </div>
               </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Título</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Título</label>
             <input
               type="text"
               value={og.ogTitle}
               onChange={(e) => setOg((prev) => ({ ...prev, ogTitle: e.target.value }))}
               placeholder="Arriendos Puerto Pacífico | ..."
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+              className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Descripción</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Descripción</label>
             <textarea
               value={og.ogDescription}
               onChange={(e) => setOg((prev) => ({ ...prev, ogDescription: e.target.value }))}
               rows={2}
               placeholder="5 departamentos en arriendo..."
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+              className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-base min-h-[48px] focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
             />
           </div>
         </div>
         <button
           onClick={handleSaveOg}
           disabled={saving}
-          className="mt-4 px-4 py-2 bg-tita-verde text-white rounded-lg hover:bg-tita-verde/90 disabled:opacity-50 flex items-center gap-2"
+          className="mt-4 px-6 py-3 bg-tita-verde text-white rounded-xl hover:bg-tita-verde/90 disabled:opacity-50 flex items-center gap-2 text-base font-semibold min-h-[48px]"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar link para compartir
@@ -395,7 +395,7 @@ export function NuestraHistoriaEditor() {
       </div>
 
       {saved && (
-        <p className="text-green-600 text-sm font-medium">Guardado correctamente.</p>
+        <p className="text-green-600 text-base font-semibold">Guardado correctamente.</p>
       )}
     </div>
   )

@@ -39,27 +39,27 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-tita-primary/5 via-white to-tita-ocean/5 px-4">
+    <div className="admin-accessible min-h-screen flex items-center justify-center bg-gradient-to-br from-tita-primary/5 via-white to-tita-ocean/5 px-4 py-8">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+        <div className="bg-white rounded-2xl shadow-xl border-2 border-slate-200 p-8">
           <div className="text-center mb-8">
-            <h1 className="font-display text-2xl font-bold text-tita-primary">
-              Admin Arriendos Puerto Pacífico
+            <h1 className="font-display text-2xl md:text-3xl font-bold text-tita-primary">
+              Administrador
             </h1>
-            <p className="text-slate-600 mt-2 text-sm">
-              Inicia sesión para gestionar los departamentos
+            <p className="text-slate-600 mt-3 text-lg">
+              Escribe tu usuario y contraseña para entrar
             </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+            <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-xl text-base font-medium">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-base font-semibold text-slate-700 mb-2">
                 Usuario o correo
               </label>
               <input
@@ -69,12 +69,12 @@ function LoginForm() {
                 onChange={(e) => setUsername(e.target.value)}
                 required
                 autoComplete="username"
-                className="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
-                placeholder=""
+                className="w-full px-4 py-4 text-lg rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary focus:border-tita-primary min-h-[52px]"
+                placeholder="Tu usuario"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-base font-semibold text-slate-700 mb-2">
                 Contraseña
               </label>
               <div className="relative">
@@ -85,55 +85,55 @@ function LoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full px-4 py-2.5 pr-24 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary focus:border-tita-primary"
+                  className="w-full px-4 py-4 pr-28 text-lg rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary focus:border-tita-primary min-h-[52px]"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1.5 text-xs text-slate-500 hover:text-slate-700 rounded"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-700 rounded-lg"
                   title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 >
                   {showPassword ? (
                     <>
-                      <EyeOff className="w-4 h-4" />
+                      <EyeOff className="w-5 h-5" />
                       Ocultar
                     </>
                   ) : (
                     <>
-                      <Eye className="w-4 h-4" />
+                      <Eye className="w-5 h-5" />
                       Mostrar
                     </>
                   )}
                 </button>
               </div>
-              <p className="text-xs text-slate-400 mt-1">
-                Tu navegador puede recordar tus datos para acceder más rápido la próxima vez.
+              <p className="text-slate-500 mt-2 text-base">
+                Tu navegador puede recordar tus datos para la próxima vez.
               </p>
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-tita-primary text-white font-semibold rounded-lg hover:bg-tita-primary-light transition-colors disabled:opacity-50"
+              className="w-full py-4 text-lg font-semibold bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 transition-colors disabled:opacity-50 min-h-[56px]"
             >
-              {loading ? "Espera..." : "Iniciar sesión"}
+              {loading ? "Espera un momento..." : "Entrar"}
             </button>
           </form>
 
-          <div className="mt-6 space-y-2 text-center">
+          <div className="mt-8 space-y-3 text-center">
             <Link
               href="/"
-              className="block text-sm text-slate-500 hover:text-tita-primary"
+              className="block text-base font-medium text-slate-500 hover:text-tita-primary"
             >
               ← Volver al inicio
             </Link>
-            <p className="text-xs text-slate-400">
+            <p className="text-slate-500 text-base">
               ¿No puedes entrar?{" "}
               <a
                 href="/api/check-admin"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-tita-primary hover:underline"
+                className="text-tita-primary hover:underline font-medium"
               >
                 Ver diagnóstico
               </a>
@@ -142,9 +142,9 @@ function LoginForm() {
                 href="/api/ensure-admin"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-tita-primary hover:underline"
+                className="text-tita-primary hover:underline font-medium"
               >
-                Crear/restablecer admin
+                Crear o restablecer usuario
               </a>
             </p>
           </div>

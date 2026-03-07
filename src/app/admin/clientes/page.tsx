@@ -237,7 +237,7 @@ export default function AdminClientesPage() {
   }
 
   const inputClass =
-    "w-full px-2 py-1.5 text-sm rounded border border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none"
+    "w-full px-3 py-2.5 text-base rounded-xl border-2 border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none min-h-[48px]"
 
   if (loading) {
     return (
@@ -249,20 +249,20 @@ export default function AdminClientesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-800 mb-2">
+          <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800 mb-2">
             Clientes
           </h1>
-          <p className="text-slate-600 text-sm">
+          <p className="text-slate-600 text-base md:text-lg">
             Base de datos central. Los clientes se guardan automáticamente al crear o editar cotizaciones.
           </p>
         </div>
         <button
           onClick={() => setShowNewForm(!showNewForm)}
-          className="flex items-center gap-2 px-4 py-2 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 text-sm font-medium shrink-0"
+          className="flex items-center justify-center gap-2 px-6 py-4 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 text-base font-semibold min-h-[52px] shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-5 h-5" />
           Nuevo cliente
         </button>
       </div>
@@ -272,7 +272,7 @@ export default function AdminClientesPage() {
           <h2 className="font-semibold text-slate-800 mb-4">Agregar cliente</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Nombre</label>
               <input
                 type="text"
                 value={newForm.nombre}
@@ -282,7 +282,7 @@ export default function AdminClientesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Apellido</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Apellido</label>
               <input
                 type="text"
                 value={newForm.apellido}
@@ -292,7 +292,7 @@ export default function AdminClientesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Email</label>
               <input
                 type="email"
                 value={newForm.email}
@@ -302,7 +302,7 @@ export default function AdminClientesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Teléfono</label>
               <input
                 type="tel"
                 value={newForm.telefono}
@@ -312,7 +312,7 @@ export default function AdminClientesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Departamento</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Departamento</label>
               <select
                 value={newForm.departamentoInteres}
                 onChange={(e) => setNewForm({ ...newForm, departamentoInteres: e.target.value })}
@@ -337,17 +337,17 @@ export default function AdminClientesPage() {
               </select>
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex gap-3">
             <button
               onClick={handleCreate}
               disabled={saving || (!newForm.nombre.trim() && !newForm.apellido.trim())}
-              className="px-4 py-2 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 disabled:opacity-50"
+              className="px-6 py-3 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 disabled:opacity-50 text-base font-semibold min-h-[48px]"
             >
               {saving ? "Guardando..." : "Crear cliente"}
             </button>
             <button
               onClick={() => setShowNewForm(false)}
-              className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300"
+              className="px-6 py-3 bg-slate-200 text-slate-700 rounded-xl hover:bg-slate-300 text-base font-semibold min-h-[48px]"
             >
               Cancelar
             </button>
@@ -374,7 +374,7 @@ export default function AdminClientesPage() {
               uniqueValues={uniqueValues}
               onFilterChange={setColumnFilter}
               renderExtraHeaders={() => (
-                <th className="text-right px-4 py-2 text-sm font-semibold text-slate-700 w-24">
+                <th className="text-right px-4 py-3 text-base font-semibold text-slate-700 w-24">
                   Acciones
                 </th>
               )}
@@ -474,7 +474,7 @@ export default function AdminClientesPage() {
                             )}
                         </select>
                       </td>
-                      <td className="px-4 py-3 text-slate-600 text-sm">
+                      <td className="px-4 py-3 text-slate-600 text-base">
                         {formatDate(c.fecha || c.createdAt)}
                       </td>
                       <td className="px-4 py-2 text-right">
@@ -544,10 +544,10 @@ export default function AdminClientesPage() {
                       <td className="px-4 py-3 text-slate-600">
                         {c.departamentoInteres || "—"}
                       </td>
-                      <td className="px-4 py-3 text-slate-600 text-sm">
+                      <td className="px-4 py-3 text-slate-600 text-base">
                         {c.estacionamiento || "—"}
                       </td>
-                      <td className="px-4 py-3 text-slate-600 text-sm">
+                      <td className="px-4 py-3 text-slate-600 text-base">
                         {formatDate(c.fecha || c.createdAt)}
                       </td>
                       <td className="px-4 py-3 text-right">

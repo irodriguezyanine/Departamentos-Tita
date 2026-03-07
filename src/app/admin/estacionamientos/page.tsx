@@ -179,20 +179,23 @@ export default function AdminEstacionamientosPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="font-display text-2xl font-bold text-slate-800">
-          Estacionamientos
-        </h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800">
+            Estacionamientos
+          </h1>
+          <p className="text-slate-600 text-lg mt-1">Estacionamientos de los departamentos</p>
+        </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 px-4 py-2 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 text-sm font-medium"
+          className="flex items-center justify-center gap-2 px-6 py-4 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 text-base font-semibold min-h-[52px]"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-5 h-5" />
           Nuevo estacionamiento
         </button>
       </div>
 
-      <p className="text-slate-600 text-sm mb-6">
+      <p className="text-slate-600 text-base mb-6">
         Los estacionamientos pueden asignarse a un departamento o quedar sin asignar. Costo por defecto: ${formatPrecioCLP(COSTO_ESTACIONAMIENTO_DIARIO)}/día.
       </p>
 
@@ -201,31 +204,31 @@ export default function AdminEstacionamientosPage() {
           <h2 className="font-semibold text-slate-800 mb-4">Agregar estacionamiento</h2>
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Nivel</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Nivel</label>
               <input
                 type="text"
                 value={form.nivel}
                 onChange={(e) => setForm({ ...form, nivel: e.target.value })}
                 placeholder="Ej: -1, -2"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Número</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Número</label>
               <input
                 type="text"
                 value={form.numero}
                 onChange={(e) => setForm({ ...form, numero: e.target.value })}
                 placeholder="Ej: 24, 329"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Departamento (opcional)</label>
+              <label className="block text-base font-semibold text-slate-700 mb-1">Departamento (opcional)</label>
               <select
                 value={form.codigoDepartamento}
                 onChange={(e) => setForm({ ...form, codigoDepartamento: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
               >
                 <option value="">Sin asignar</option>
                 {codigosDepartamento.map((c) => (
@@ -234,17 +237,17 @@ export default function AdminEstacionamientosPage() {
               </select>
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex gap-3">
             <button
               onClick={handleCreate}
               disabled={saving || !form.nivel.trim() || !form.numero.trim()}
-              className="px-4 py-2 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 disabled:opacity-50"
+              className="px-6 py-3 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 disabled:opacity-50 text-base font-semibold min-h-[48px]"
             >
               {saving ? "Guardando..." : "Crear"}
             </button>
             <button
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300"
+              className="px-6 py-3 bg-slate-200 text-slate-700 rounded-xl hover:bg-slate-300 text-base font-semibold min-h-[48px]"
             >
               Cancelar
             </button>
@@ -268,13 +271,13 @@ export default function AdminEstacionamientosPage() {
           <table className="w-full min-w-[480px]">
             <thead className="bg-slate-50 border-b-2 border-slate-200">
               <tr>
-                <th className="text-left px-4 py-2 text-sm font-semibold text-slate-700">
+                <th className="text-left px-4 py-3 text-base font-semibold text-slate-700">
                   <div className="flex flex-col gap-1">
                     <span>Nivel</span>
                     <select
                       value={columnFilters["nivel"] ?? ""}
                       onChange={(e) => setColumnFilter("nivel", e.target.value)}
-                      className="text-xs py-1.5 px-2 rounded border border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full"
+                      className="text-sm py-2 px-3 rounded-lg border-2 border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full min-h-[44px]"
                     >
                       <option value="">Todos</option>
                       {Array.from(uniqueValues["nivel"] || []).sort().map((v) => (
@@ -283,13 +286,13 @@ export default function AdminEstacionamientosPage() {
                     </select>
                   </div>
                 </th>
-                <th className="text-left px-4 py-2 text-sm font-semibold text-slate-700">
+                <th className="text-left px-4 py-3 text-base font-semibold text-slate-700">
                   <div className="flex flex-col gap-1">
                     <span>Número</span>
                     <select
                       value={columnFilters["numero"] ?? ""}
                       onChange={(e) => setColumnFilter("numero", e.target.value)}
-                      className="text-xs py-1.5 px-2 rounded border border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full"
+                      className="text-sm py-2 px-3 rounded-lg border-2 border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full min-h-[44px]"
                     >
                       <option value="">Todos</option>
                       {Array.from(uniqueValues["numero"] || []).sort().map((v) => (
@@ -298,13 +301,13 @@ export default function AdminEstacionamientosPage() {
                     </select>
                   </div>
                 </th>
-                <th className="text-left px-4 py-2 text-sm font-semibold text-slate-700">
+                <th className="text-left px-4 py-3 text-base font-semibold text-slate-700">
                   <div className="flex flex-col gap-1">
                     <span>Departamento</span>
                     <select
                       value={columnFilters["departamento"] ?? ""}
                       onChange={(e) => setColumnFilter("departamento", e.target.value)}
-                      className="text-xs py-1.5 px-2 rounded border border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full"
+                      className="text-sm py-2 px-3 rounded-lg border-2 border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full min-h-[44px]"
                     >
                       <option value="">Todos</option>
                       {Array.from(uniqueValues["departamento"] || []).sort().map((v) => (
@@ -313,7 +316,7 @@ export default function AdminEstacionamientosPage() {
                     </select>
                   </div>
                 </th>
-                <th className="text-right px-4 py-3 text-sm font-semibold text-slate-700 w-24">
+                <th className="text-right px-4 py-3 text-base font-semibold text-slate-700 w-24">
                   Acciones
                 </th>
               </tr>
@@ -333,7 +336,7 @@ export default function AdminEstacionamientosPage() {
                           type="text"
                           value={editForm.nivel}
                           onChange={(ev) => setEditForm((f) => ({ ...f, nivel: ev.target.value }))}
-                          className="w-full px-2 py-1.5 text-sm rounded border border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none"
+                          className="w-full px-3 py-2.5 text-base rounded-xl border-2 border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none min-h-[44px]"
                           placeholder="Nivel"
                         />
                       </td>
@@ -342,7 +345,7 @@ export default function AdminEstacionamientosPage() {
                           type="text"
                           value={editForm.numero}
                           onChange={(ev) => setEditForm((f) => ({ ...f, numero: ev.target.value }))}
-                          className="w-full px-2 py-1.5 text-sm rounded border border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none"
+                          className="w-full px-3 py-2.5 text-base rounded-xl border-2 border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none min-h-[44px]"
                           placeholder="Número"
                         />
                       </td>
@@ -350,7 +353,7 @@ export default function AdminEstacionamientosPage() {
                         <select
                           value={editForm.codigoDepartamento}
                           onChange={(ev) => setEditForm((f) => ({ ...f, codigoDepartamento: ev.target.value }))}
-                          className="w-full px-2 py-1.5 text-sm rounded border border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none"
+                          className="w-full px-3 py-2.5 text-base rounded-xl border-2 border-slate-200 focus:border-tita-oro focus:ring-0 focus:outline-none min-h-[44px]"
                         >
                           <option value="">Sin asignar</option>
                           {codigosDepartamento.map((c) => (

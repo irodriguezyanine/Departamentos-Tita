@@ -40,11 +40,11 @@ export function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-tita-verde-oscuro backdrop-blur-md border-b-2 border-tita-oro shadow-oro-glow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between h-16 md:h-20">
           <Link
             href="/"
-            className="text-xl md:text-2xl font-display font-semibold text-tita-beige tracking-tight hover:text-tita-oro-claro transition-colors leading-tight"
+            className="text-xl md:text-2xl font-display font-semibold text-tita-beige tracking-tight hover:text-tita-oro-claro transition-colors leading-tight pl-1 min-w-0"
             title="Volver al inicio"
           >
             <span className="block">Arriendos</span>

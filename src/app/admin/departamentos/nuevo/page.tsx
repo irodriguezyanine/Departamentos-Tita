@@ -84,36 +84,36 @@ export default function NuevoDepartamentoPage() {
     <div className="max-w-2xl mx-auto px-4 py-8">
       <Link
         href="/admin/departamentos"
-        className="inline-flex items-center gap-2 text-slate-600 hover:text-tita-primary mb-6"
+        className="inline-flex items-center gap-2 text-slate-600 hover:text-tita-primary mb-6 text-base font-medium"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-5 h-5" />
         Volver
       </Link>
 
-      <h1 className="font-display text-2xl font-bold text-slate-800 mb-8">
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800 mb-8">
         Nuevo departamento
       </h1>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Nombre</label>
           <input
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Ej: 4 C Torre Galápagos"
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
           />
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             La URL se genera automáticamente a partir del nombre.
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Torre</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Torre</label>
           <select
             value={form.torre}
             onChange={(e) => setForm({ ...form, torre: e.target.value })}
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
           >
             <option value="">Seleccionar torre</option>
             {TORRES.map((t) => (
@@ -122,21 +122,21 @@ export default function NuevoDepartamentoPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Precio por noche (CLP)</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Precio por noche (CLP)</label>
           <input
             type="text"
             value={form.precioInput}
             onChange={(e) => setForm({ ...form, precioInput: e.target.value })}
             placeholder="90000 o 90.000"
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
           />
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Escribe el número sin espacios. Puedes usar puntos: 90.000
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Fotos</label>
-          <p className="text-xs text-slate-500 mb-2">
+          <label className="block text-base font-semibold text-slate-700 mb-1">Fotos</label>
+          <p className="text-sm text-slate-500 mb-2">
             Puedes subir varias imágenes a la vez (móvil y computador).
           </p>
           <div className="flex flex-wrap gap-3 mb-2">
@@ -172,21 +172,21 @@ export default function NuevoDepartamentoPage() {
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Descripción</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Descripción</label>
           <textarea
             value={form.descripcion}
             onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
             rows={4}
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base"
           />
         </div>
         <div>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 text-base font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={form.disponible}
               onChange={(e) => setForm({ ...form, disponible: e.target.checked })}
-              className="rounded border-slate-300"
+              className="rounded border-slate-300 w-5 h-5"
             />
             Disponible para arriendo
           </label>
@@ -196,9 +196,9 @@ export default function NuevoDepartamentoPage() {
       <button
         onClick={handleSave}
         disabled={saving || !form.name.trim()}
-        className="mt-8 flex items-center gap-2 px-6 py-3 bg-tita-primary text-white rounded-lg hover:bg-tita-primary/90 disabled:opacity-50"
+        className="mt-8 flex items-center gap-2 px-6 py-4 bg-tita-primary text-white rounded-xl hover:bg-tita-primary/90 disabled:opacity-50 text-base font-semibold min-h-[52px]"
       >
-        <Save className="w-4 h-4" />
+        <Save className="w-5 h-5" />
         {saving ? "Guardando..." : "Crear departamento"}
       </button>
     </div>

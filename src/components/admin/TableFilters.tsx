@@ -112,24 +112,24 @@ export function TableSearchBar({
   return (
     <div className="flex flex-wrap items-center gap-3 p-4 border-b border-slate-200 bg-slate-50/50">
       <div className="relative flex-1 min-w-[200px]">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
         <input
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 focus:border-tita-oro focus:ring-1 focus:ring-tita-oro/30 text-sm"
+          className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-slate-200 focus:border-tita-oro focus:ring-1 focus:ring-tita-oro/30 text-base min-h-[48px]"
         />
       </div>
       {resultCount !== undefined && totalCount !== undefined && (
-        <span className="text-sm text-slate-500">
+        <span className="text-base text-slate-500 font-medium">
           {resultCount} de {totalCount} registros
         </span>
       )}
       {hasActiveFilters && onClear && (
         <button
           onClick={onClear}
-          className="text-sm text-tita-verde hover:underline font-medium"
+          className="text-base text-tita-verde hover:underline font-semibold"
         >
           Limpiar filtros
         </button>
@@ -157,14 +157,14 @@ export function TableFilterHeader<T>({
     <thead className="bg-slate-50 border-b-2 border-slate-200">
       <tr>
         {columns.map((col) => (
-          <th key={col.key} className="text-left px-4 py-2 text-sm font-semibold text-slate-700">
+          <th key={col.key} className="text-left px-4 py-3 text-base font-semibold text-slate-700">
             <div className="flex flex-col gap-1">
               <span>{col.label}</span>
               {col.filterable && (
                 <select
                   value={columnFilters[col.key] ?? ""}
                   onChange={(e) => onFilterChange(col.key, e.target.value)}
-                  className="text-xs py-1.5 px-2 rounded border border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full"
+                  className="text-sm py-2 px-3 rounded-lg border-2 border-slate-200 bg-white focus:border-tita-oro focus:ring-0 focus:outline-none min-w-0 max-w-full min-h-[44px]"
                   title={`Filtrar por ${col.label}`}
                 >
                   <option value="">Todos</option>

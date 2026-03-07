@@ -137,32 +137,32 @@ export default function EditarDepartamentoPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Link
         href="/admin/departamentos"
-        className="inline-flex items-center gap-2 text-slate-600 hover:text-tita-primary mb-6"
+        className="inline-flex items-center gap-2 text-slate-600 hover:text-tita-primary mb-6 text-base font-medium"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-5 h-5" />
         Volver
       </Link>
 
-      <h1 className="font-display text-2xl font-bold text-slate-800 mb-8">
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-800 mb-8">
         Editar {dept.name}
       </h1>
 
       <div className="space-y-6">
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Nombre</label>
           <input
             type="text"
             value={dept.name}
             onChange={(e) => setDept({ ...dept, name: e.target.value })}
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Torre</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Torre</label>
           <select
             value={dept.torre}
             onChange={(e) => setDept({ ...dept, torre: e.target.value })}
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
           >
             <option value="">Seleccionar torre</option>
             {TORRES.map((t) => (
@@ -171,109 +171,109 @@ export default function EditarDepartamentoPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Precio (por noche)</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Precio (por noche)</label>
           <input
             type="text"
             inputMode="numeric"
             value={precioInput}
             onChange={(e) => setPrecioInput(e.target.value)}
             placeholder="Ej: 90.000 o 90000"
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
           />
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Formato: 90.000 o 90000. Se mostrará con $ y conversión USD.
           </p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Dormitorios</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Dormitorios</label>
             <input
               type="number"
               min={1}
               value={dept.dormitorios ?? 4}
               onChange={(e) => setDept({ ...dept, dormitorios: parseInt(e.target.value) || 4 })}
-              className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+              className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Baños</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Baños</label>
             <input
               type="number"
               min={1}
               value={dept.banos ?? 3}
               onChange={(e) => setDept({ ...dept, banos: parseInt(e.target.value) || 3 })}
-              className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+              className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Orientación</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Orientación</label>
             <select
               value={dept.orientacion ?? ""}
               onChange={(e) => setDept({ ...dept, orientacion: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+              className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
             >
               <option value="Reñaca">Reñaca</option>
               <option value="Valparaíso">Valparaíso</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Nota especial</label>
+            <label className="block text-base font-semibold text-slate-700 mb-1">Nota especial</label>
             <input
               type="text"
               value={dept.notaEspecial ?? ""}
               onChange={(e) => setDept({ ...dept, notaEspecial: e.target.value })}
               placeholder="Ej: Dos dormitorios unidos"
-              className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+              className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base min-h-[48px]"
             />
           </div>
         </div>
         <div className="flex gap-6">
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 text-base font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={dept.terraza !== false}
               onChange={(e) => setDept({ ...dept, terraza: e.target.checked })}
-              className="rounded border-slate-300"
+              className="rounded border-slate-300 w-5 h-5"
             />
             Terraza
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 text-base font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={dept.logia !== false}
               onChange={(e) => setDept({ ...dept, logia: e.target.checked })}
-              className="rounded border-slate-300"
+              className="rounded border-slate-300 w-5 h-5"
             />
             Logia
           </label>
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Descripción</label>
+          <label className="block text-base font-semibold text-slate-700 mb-1">Descripción</label>
           <textarea
             value={dept.descripcion}
             onChange={(e) => setDept({ ...dept, descripcion: e.target.value })}
             rows={4}
-            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-tita-primary"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:ring-2 focus:ring-tita-primary text-base"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Disponible</label>
-          <label className="flex items-center gap-2">
+          <label className="block text-base font-semibold text-slate-700 mb-1">Disponible</label>
+          <label className="flex items-center gap-2 text-base font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={dept.disponible}
               onChange={(e) => setDept({ ...dept, disponible: e.target.checked })}
-              className="rounded border-slate-300"
+              className="rounded border-slate-300 w-5 h-5"
             />
             <span>Disponible para arriendo</span>
           </label>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="block text-base font-semibold text-slate-700 mb-2">
             Fotos ({dept.imagenes?.length || 0} / {MAX_FOTOS})
           </label>
-          <p className="text-xs text-slate-500 mb-2">
+          <p className="text-sm text-slate-500 mb-2">
             Puedes seleccionar varias fotos a la vez (ideal para iPhone). Máximo 50 por departamento. La primera foto es la portada (usa la estrella para cambiarla). Haz clic en Guardar para aplicar los cambios.
           </p>
           <div className="flex flex-wrap gap-4">
@@ -343,20 +343,20 @@ export default function EditarDepartamentoPage() {
         </div>
       </div>
 
-      <div className="mt-8 flex gap-4">
+      <div className="mt-8 flex flex-wrap gap-4">
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-3 bg-tita-primary text-white rounded-lg hover:bg-tita-primary-light disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-4 bg-tita-primary text-white rounded-xl hover:bg-tita-primary-light disabled:opacity-50 text-base font-semibold min-h-[52px]"
         >
-          <Save className="w-4 h-4" />
+          <Save className="w-5 h-5" />
           {saving ? "Guardando..." : "Guardar"}
         </button>
         <Link
           href={`/admin/departamentos/${id}/layout`}
-          className="flex items-center gap-2 px-6 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300"
+          className="flex items-center gap-2 px-6 py-4 bg-slate-200 text-slate-700 rounded-xl hover:bg-slate-300 text-base font-semibold min-h-[52px]"
         >
-          <GripVertical className="w-4 h-4" />
+          <GripVertical className="w-5 h-5" />
           Editor de layout (Canva)
         </Link>
       </div>
