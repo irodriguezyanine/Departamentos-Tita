@@ -19,6 +19,7 @@ import {
 import { AmenityGalleryModal } from "@/components/AmenityGalleryModal"
 import Image from "next/image"
 import { getDepartamentoBySlug } from "@/data/departamentos-static"
+import { SITIO_PAUSADO } from "@/lib/sitio-pausado"
 
 const MapWithMarker = dynamic(() => import("@/components/MapWithMarker").then((m) => m.MapWithMarker), {
   ssr: false,
@@ -46,7 +47,7 @@ const fadeIn = {
 
 export default function HomePage() {
   const [deptsFromApi, setDeptsFromApi] = useState<DeptFromApi[]>([])
-  const [mostrarPrecio, setMostrarPrecio] = useState(true)
+  const [mostrarPrecio, setMostrarPrecio] = useState(!SITIO_PAUSADO)
   const [nuestraHistoria, setNuestraHistoria] = useState<{
     imagenUrl: string
     titulo: string
@@ -76,7 +77,7 @@ export default function HomePage() {
     fetch("/api/settings")
       .then((res) => res.json())
       .then((data) => {
-        if (typeof data.mostrarPrecio === "boolean") setMostrarPrecio(data.mostrarPrecio)
+        if (!SITIO_PAUSADO && typeof data.mostrarPrecio === "boolean") setMostrarPrecio(data.mostrarPrecio)
         if (data.nuestraHistoria) setNuestraHistoria(data.nuestraHistoria)
       })
       .catch(() => {})

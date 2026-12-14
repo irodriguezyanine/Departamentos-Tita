@@ -5,19 +5,20 @@ import { useParams } from "next/navigation"
 import Link from "next/link"
 import { DepartmentPageContent, DeptForPage } from "@/components/DepartmentPageContent"
 import { getDepartamentoBySlug } from "@/data/departamentos-static"
+import { SITIO_PAUSADO } from "@/lib/sitio-pausado"
 
 export default function DepartamentoPage() {
   const params = useParams()
   const slug = params.slug as string
   const [dept, setDept] = useState<DeptForPage | null>(null)
   const [loading, setLoading] = useState(true)
-  const [mostrarPrecio, setMostrarPrecio] = useState(true)
+  const [mostrarPrecio, setMostrarPrecio] = useState(!SITIO_PAUSADO)
 
   useEffect(() => {
     fetch("/api/settings")
       .then((res) => res.json())
       .then((data) => {
-        if (typeof data.mostrarPrecio === "boolean") setMostrarPrecio(data.mostrarPrecio)
+        if (!SITIO_PAUSADO && typeof data.mostrarPrecio === "boolean") setMostrarPrecio(data.mostrarPrecio)
       })
       .catch(() => {})
   }, [])

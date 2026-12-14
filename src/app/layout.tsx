@@ -6,6 +6,7 @@ import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import { WhatsAppButton } from "@/components/WhatsAppButton"
 import { SessionProvider } from "@/components/SessionProvider"
+import { SITIO_PAUSADO } from "@/lib/sitio-pausado"
 
 const DEFAULT_OG = {
   title: "Arriendos Puerto Pacífico | Arriendo en Viña del Mar, Dalal Saleme",
@@ -57,6 +58,30 @@ async function getNavItems() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers()
+  if (SITIO_PAUSADO && headersList.get("x-sitio-pausado") === "1") {
+    const title = "Arriendos Puerto Pacífico"
+    const description = "Por ahora no estamos disponibles. Volveremos en el futuro."
+    return {
+      title,
+      description,
+      robots: { index: false, follow: false },
+      openGraph: {
+        title,
+        description,
+        url: "https://www.condominiopuertopacifico.cl",
+        siteName: "Arriendos Puerto Pacífico",
+        locale: "es_CL",
+      },
+      twitter: {
+        card: "summary",
+        title,
+        description,
+      },
+      metadataBase: new URL("https://www.condominiopuertopacifico.cl"),
+    }
+  }
+
   const settings = await getSettings()
   const title = settings?.ogTitle ?? DEFAULT_OG.title
   const description = settings?.ogDescription ?? DEFAULT_OG.description
@@ -110,6 +135,17 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const headersList = await headers()
+  const pausado = SITIO_PAUSADO && headersList.get("x-sitio-pausado") === "1"
+
+  if (pausado) {
+    return (
+      <html lang="es" className={`${playfair.variable} ${sourceSans.variable}`}>
+        <body className="font-sans antialiased bg-tita-verde-oscuro">{children}</body>
+      </html>
+    )
+  }
+
   const navItems = await getNavItems()
   return (
     <html lang="es" className={`${playfair.variable} ${sourceSans.variable}`}>

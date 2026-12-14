@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/db"
+import { SITIO_PAUSADO } from "@/lib/sitio-pausado"
 
 export const dynamic = "force-dynamic"
 
@@ -12,10 +13,14 @@ export async function GET() {
       .sort({ name: 1 })
       .toArray()
 
-    const serialized = departamentos.map((d) => ({
-      ...d,
-      _id: d._id.toString(),
-    }))
+    const serialized = departamentos.map((d) => {
+      const item = {
+        ...d,
+        _id: d._id.toString(),
+      }
+      if (SITIO_PAUSADO) delete item.precio
+      return item
+    })
 
     return NextResponse.json(serialized)
   } catch (error) {
