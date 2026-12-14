@@ -39,7 +39,7 @@ export async function GET(
 
     const sortedImagenes = [...imagenes].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       ...dept,
       _id: dept._id.toString(),
       imagenes: sortedImagenes,

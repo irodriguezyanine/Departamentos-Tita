@@ -14,7 +14,7 @@ export async function GET() {
       .toArray()
 
     const serialized = departamentos.map((d) => {
-      const item = {
+      const item: Record<string, unknown> = {
         ...d,
         _id: d._id.toString(),
       }
